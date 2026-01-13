@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # Ollama 服务
+  ollama:
+    image: ollama/ollama:latest
+    container_name: github-analyzer-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_ORIGINS=*
+    restart: unless-stopped
+    networks:
+      - github-analyzer
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    # 如果没有 GPU，注释掉上面的 deploy 部分
+
+  # 可选：PostgreSQL 开发数据库（仅用于本地测试，生产环境使用 Supabase）
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: github-analyzer-postgres
+  #   ports:
+  #     - "5432:5432"
+  #   environment:
+  #     POSTGRES_DB: github_analyzer
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   restart: unless-stopped
+  #   networks:
+  #     - github-analyzer
+
+volumes:
+  ollama_data:
+    driver: local
+  # postgres_data:
+  #   driver: local
+
+networks:
+  github-analyzer:
+    driver: bridge
